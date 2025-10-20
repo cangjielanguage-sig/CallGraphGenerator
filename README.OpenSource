@@ -1,0 +1,11 @@
+[
+    {
+        "Name": "仓颉标准库",
+        "License": "参见上游许可声明",
+        "License File": "无",
+        "Version Number": "≥1.0.1",
+        "Owner": "仓颉语言团队",
+        "Upstream URL": "https://gitee.com/openharmony-sig/cangjie",
+        "Description": "随仓颉工具链发布的官方标准库，为本项目提供 AST、文件系统以及命令行解析等依赖功能。"
+    }
+]
