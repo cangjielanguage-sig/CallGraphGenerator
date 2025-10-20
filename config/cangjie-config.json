@@ -1,0 +1,6 @@
+{
+  "compilerPath": "/usr/local/bin/cangjie",
+  "sourceDir": "./src",
+  "outputDir": "./build",
+  "callGraphFormat": "json"
+}

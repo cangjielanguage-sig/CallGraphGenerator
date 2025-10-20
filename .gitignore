@@ -1,0 +1,11 @@
+# 编译输出
+build/
+*.o
+*.out
+*.exe
+*.log
+*.tmp
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
