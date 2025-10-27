@@ -3,7 +3,7 @@
 </div>
 
 <p align="center">
-<img alt="release" src="https://img.shields.io/badge/release-v1.3.0-brightgreen" style="display: inline-block;" />
+<img alt="release" src="https://img.shields.io/badge/release-v1.3.1-brightgreen" style="display: inline-block;" />
 <img alt="cjc" src="https://img.shields.io/badge/cjc-1.0.1-blue" style="display: inline-block;" />
 <img alt="status" src="https://img.shields.io/badge/status-active-blueviolet" style="display: inline-block;" />
 <img alt="license" src="https://img.shields.io/badge/license-MIT-lightgrey" style="display: inline-block;" />
