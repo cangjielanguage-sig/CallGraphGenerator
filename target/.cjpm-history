@@ -3,7 +3,7 @@
     {
       "rootPackageName": "cangjiecallgraph",
       "modulePath": ".",
-      "packagePath": "D:\\桌面\\code\\cangjie-call-graph\\src",
+      "packagePath": "C:\\workspace\\Web\\24w\\CallGraphGenerator\\src",
       "fullName": "cangjiecallgraph",
       "isMacroPackage": false,
       "output-type": "executable",
@@ -17,6 +17,7 @@
         "std.argopt",
         "std.ast",
         "std.binary",
+        "std.collection",
         "std.fs"
       ],
       "c_libs": {},

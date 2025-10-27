@@ -7,5 +7,6 @@ build/
 *.tmp
 .vscode/
 .idea/
+.cache/
 .DS_Store
 Thumbs.db

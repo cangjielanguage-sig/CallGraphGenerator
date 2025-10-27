@@ -2,9 +2,9 @@
   "packageInformation": {
     "cangjiecallgraph": {
       "rootPackageName": "cangjiecallgraph",
-      "fileNameHash": "5244185195425737738",
-      "timeStamp": 1759569071,
-      "isBuilt": false,
+      "fileNameHash": "8975267766309046063",
+      "timeStamp": 1761533351,
+      "isBuilt": true,
       "exeName": "main",
       "hasSubPkgs": false
     }

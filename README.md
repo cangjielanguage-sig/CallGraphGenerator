@@ -3,7 +3,7 @@
 </div>
 
 <p align="center">
-<img alt="release" src="https://img.shields.io/badge/release-v1.2.0-brightgreen" style="display: inline-block;" />
+<img alt="release" src="https://img.shields.io/badge/release-v1.3.0-brightgreen" style="display: inline-block;" />
 <img alt="cjc" src="https://img.shields.io/badge/cjc-1.0.1-blue" style="display: inline-block;" />
 <img alt="status" src="https://img.shields.io/badge/status-active-blueviolet" style="display: inline-block;" />
 <img alt="license" src="https://img.shields.io/badge/license-MIT-lightgrey" style="display: inline-block;" />
@@ -23,7 +23,6 @@
 
 ### 发展规划
 
-- v1.3.0：将手动数组扩容替换为真正的动态集合。
 - v1.4.0：在报告中增加模块级指标与热点路径分析。
 - v1.5.0：集成可选的 HTML 报告与 CI 友好型退出码。
 
@@ -71,8 +70,8 @@
 可直接调用编译器或使用 `cjpm`：
 
 ```powershell
-# 编译至 target/release/main.exe
-cjc src/main.cj -o target/release/
+# 编译至 target/release/bin/main.exe
+cjc src/main.cj -o target/release/bin
 
 # 或者使用 cjpm
 cjpm build
@@ -82,10 +81,10 @@ cjpm build
 
 ```powershell
 # 分析 ./src 下的源码并输出到 ./build
-target/release/main.exe --input ./src --output ./build --project DemoProject
+target/release/bin/main.exe --input ./src --output ./build --project DemoProject
 
 # 打开详细日志，仅生成 Mermaid 输出
-target/release/main.exe -i ./tests -o ./build -p TestsOnly --format mermaid --verbose
+target/release/bin/main.exe -i ./tests -o ./build -p TestsOnly --format mermaid --verbose
 ```
 
 生成的文件包括：
