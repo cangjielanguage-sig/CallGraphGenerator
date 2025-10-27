@@ -14,7 +14,7 @@ import std.argopt.*
 import std.collection.*
 
 // 全局配置变量
-var build_ver = "1.3.0" // 当前编译版本
+var build_ver = "1.3.1" // 当前编译版本
 var build_date = "October 27, 2025" // 编译日期
 var build_json_timestamp = "2025-10-27" // 编译日期
 var global_verbose_mode = false
@@ -1359,14 +1359,13 @@ func build_call_graph_mermaid(allFunctions: Array<String>, allCalls: Array<Strin
         nodeIndex = nodeIndex + 1
         
         // 根据函数类型选择节点样式
-        var nodeShape = "[]"  // 默认方形
+        var nodeShape = ("[","]")  // 默认方形
         var nodeDesc = funcName
         
         if (funcName == "main") {
-            nodeShape = "([])"  // 圆角矩形，表示入口函数
+            nodeShape = ("([","])") // 圆角矩形，表示入口函数
             nodeDesc = "main - entry point"
         } else if (funcName.contains("init")) {
-            nodeShape = "[]"
             nodeDesc = "${funcName} - initialization"
         } else if (funcName.contains("add") || funcName.contains("multiply") || funcName.contains("subtract")) {
             nodeDesc = "${funcName} - math operation"
@@ -1378,7 +1377,7 @@ func build_call_graph_mermaid(allFunctions: Array<String>, allCalls: Array<Strin
             nodeDesc = "${funcName} - data processing"
         }
         
-        mermaid = mermaid + "    ${nodeId}${nodeShape}[${nodeDesc}]\n"
+        mermaid = mermaid + "    ${nodeId}${nodeShape[0]}${nodeDesc}${nodeShape[1]}\n"
     }
     mermaid = mermaid + "\n"
     
