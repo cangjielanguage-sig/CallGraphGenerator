@@ -90,6 +90,25 @@ target/release/bin/main.exe --input ./src --output ./build --project DemoProject
 target/release/bin/main.exe -i ./tests -o ./build -p TestsOnly --format mermaid --verbose
 ```
 
+### 命令行接口一览
+
+| 选项 | 说明 | 默认值 |
+| --- | --- | --- |
+| `-h`, `--help` | 显示帮助信息并退出 | - |
+| `-V`, `--version` | 显示版本信息并退出 | - |
+| `-i <DIR>`, `--input <DIR>` | 指定要分析的仓颉项目目录 | `./src` |
+| `-o <DIR>`, `--output <DIR>` | 指定输出目录 | `./build` |
+| `-p <NAME>`, `--project <NAME>` | 报告中使用的项目名 | `CangjieProject` |
+| `-f <FORMAT>`, `--format <FORMAT>` | 输出格式：`all`, `json`, `dot`, `mermaid`，可逗号分隔 | `all` |
+| `-v`, `--verbose` | 打开详细日志 | 关闭 |
+| `-r`, `--recursive` | 递归扫描子目录 | 关闭 |
+
+常见示例：
+
+- 仅生成 JSON 与 DOT：`main.exe --format json,dot --recursive`
+- 指定项目名与输出目录：`main.exe -i ../cangjie-demo/src -o ./build -p MyDemo -v`
+- 查看帮助：`main.exe --help`
+
 #### 在 Windows 上使用脚本快速分析
 
 ```powershell
