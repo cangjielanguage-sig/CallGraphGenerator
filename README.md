@@ -37,19 +37,22 @@
 .
 ├── README.md                   # 项目概览
 ├── LICENSE                     # MIT 许可证
-├── cjpm.toml                   # 包描述文件
+├── cjpm.toml                   # 包描述与编译器版本
 ├── config/
-│   └── cangjie-config.json     # 默认编译配置
-├── docs/
-│   └── usage.md                # 额外使用说明
+│   ├── cangjie-config.json     # 编译/模板配置
+│   └── project-template.conf   # 项目模板示例
 ├── scripts/
+│   ├── analyze-project.ps1     # PowerShell 分析脚本（Windows）
+│   ├── analyze-cangjie-project.bat # 批处理分析脚本（Windows）
 │   ├── build.sh                # 示例构建脚本（类 Unix）
 │   └── run.sh                  # 示例运行脚本（类 Unix）
 ├── src/
-│   └── main.cj                 # 主体调用图生成器
-├── target/                     # 编译产物目录（可能按需生成）
+│   └── main.cj                 # 调用图生成器入口
+├── target/
+│   └── release/                # 编译产物与缓存（按需生成）
 └── tests/
-    └── sample_test.cj          # 最小化回归样例
+    ├── src/                    # 测试用仓颉源码
+    └── build/                  # 调用图与报告示例输出
 ```
 
 ### 关键模块
@@ -87,6 +90,18 @@ target/release/main.exe --input ./src --output ./build --project DemoProject
 # 打开详细日志，仅生成 Mermaid 输出
 target/release/main.exe -i ./tests -o ./build -p TestsOnly --format mermaid --verbose
 ```
+
+#### 在 Windows 上使用脚本快速分析
+
+```powershell
+# PowerShell（推荐）
+.\scripts\analyze-project.ps1 -ProjectPath "." -OutputPath "./analysis-output" -ProjectName "CangjieProject"
+
+# CMD 批处理
+scripts\analyze-cangjie-project.bat "D:\MyCangjieProject"
+```
+
+> 注意：脚本默认在 `D:\cangjie-build\main.exe` 路径查找分析器，可根据需要修改脚本内路径或将可执行文件编译到该位置。
 
 生成的文件包括：
 
