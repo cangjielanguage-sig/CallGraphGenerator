@@ -2,7 +2,7 @@ package cangjiecallgraph
 
 // 仓颉函数调用图生成器 - 第三方库
 // Cangjie Call Graph Generator - Third-party Library
-// 版本: v1.2.0
+// 版本: v1.3.0
 // 功能: 静态分析仓颉代码，生成函数调用关系图
 // 编译：cjc -o D:\cangjie-build\main.exe D:\桌面\code\cangjie-call-graph\src\main.cj  
 // 运行： D:\cangjie-build\main.exe(需要在测试文件的目录下运行，并且保证目录下有build目录作为输出目录)
@@ -14,6 +14,9 @@ import std.argopt.*
 import std.collection.*
 
 // 全局配置变量
+var build_ver = "1.3.1" // 当前编译版本
+var build_date = "October 27, 2025" // 编译日期
+var build_json_timestamp = "2025-10-27" // 编译日期
 var global_verbose_mode = false
 var global_silent_mode = true  // 默认静默模式
 
@@ -28,7 +31,7 @@ func debug_print(message: String) {
 func discover_cangjie_files(base_dir: String): Array<String> {
     // 静默扫描文件
     
-    var discovered_files = Array<String>()
+    var discovered_files = ArrayList<String>()
     
     // 常见的仓颉项目目录结构
     let common_patterns = [
@@ -71,17 +74,7 @@ func discover_cangjie_files(base_dir: String): Array<String> {
                             println("[DISCOVERY] ✅ 发现仓颉文件: ${fileName}")
                             
                             // 动态扩展数组
-                            if (discovered_files.size == 0) {
-                                discovered_files = [fileName]
-                            } else if (discovered_files.size == 1) {
-                                discovered_files = [discovered_files[0], fileName]
-                            } else if (discovered_files.size == 2) {
-                                discovered_files = [discovered_files[0], discovered_files[1], fileName]
-                            } else if (discovered_files.size == 3) {
-                                discovered_files = [discovered_files[0], discovered_files[1], discovered_files[2], fileName]
-                            } else if (discovered_files.size == 4) {
-                                discovered_files = [discovered_files[0], discovered_files[1], discovered_files[2], discovered_files[3], fileName]
-                            }
+                            discovered_files.add(fileName)
                         }
                     }
                     
@@ -98,11 +91,7 @@ func discover_cangjie_files(base_dir: String): Array<String> {
                     for (fallback_file in fallback_files) {
                         if (exists(fallback_file)) {
                             println("[DISCOVERY] ✅ 回退发现: ${fallback_file}")
-                            if (discovered_files.size == 0) {
-                                discovered_files = [fallback_file]
-                            } else if (discovered_files.size == 1) {
-                                discovered_files = [discovered_files[0], fallback_file]
-                            }
+                            discovered_files.add(fallback_file)
                         }
                     }
                 } catch (argError: IllegalArgumentException) {
@@ -117,7 +106,7 @@ func discover_cangjie_files(base_dir: String): Array<String> {
     }
     
     println("[DISCOVERY] ✅ 发现 ${discovered_files.size} 个仓颉文件")
-    return discovered_files
+    return discovered_files.toArray()
 }
 
 func list_cj_files(dir: String): Array<String> {
@@ -319,8 +308,8 @@ func convert_byte_to_char(byteValue: UInt8): String {
 
 // 真正的AST Visitor实现 - 基于仓颉官方AST API
 class CallGraphVisitor <: Visitor {
-    var functions: Array<String> = Array<String>()
-    var calls: Array<String> = Array<String>()
+    var functions: ArrayList<String> = ArrayList<String>()
+    var calls: ArrayList<String> = ArrayList<String>()
     var currentFunction: String = ""
     var currentModule: String = ""
     
@@ -690,18 +679,8 @@ class CallGraphVisitor <: Visitor {
     // 辅助函数：添加函数到列表
     public func addFunction(funcName: String): Unit {
         // 简单的数组操作 - 重新构建数组
-        if (functions.size == 0) {
-            functions = [funcName]
-        } else {
-            // 为了简化，只保存前几个函数
-            if (functions.size == 1) {
-                functions = [functions[0], funcName]
-            } else if (functions.size == 2) {
-                functions = [functions[0], functions[1], funcName]
-            }
-            // 更多的情况可以继续扩展
-        }
-    // println("[AST-VISITOR] 添加函数: ${funcName}")
+        functions.add(funcName)
+        // println("[AST-VISITOR] 添加函数: ${funcName}")
     }
     
     // 辅助函数：添加调用关系
@@ -709,20 +688,13 @@ class CallGraphVisitor <: Visitor {
         let callRelation = "${caller}->${callee}"
         
         // 简单的数组操作
-        if (calls.size == 0) {
-            calls = [callRelation]
-        } else if (calls.size == 1) {
-            calls = [calls[0], callRelation]
-        } else if (calls.size == 2) {
-            calls = [calls[0], calls[1], callRelation]
-        }
-        
-    // println("[AST-VISITOR] 添加调用: ${callRelation}")
+        calls.add(callRelation)
+        // println("[AST-VISITOR] 添加调用: ${callRelation}")
     }
     
     // 获取分析结果
     public func getResults(): (Array<String>, Array<String>) {
-        return (functions, calls)
+        return (functions.toArray(), calls.toArray())
     }
     
     // 生成详细统计报告
@@ -937,7 +909,7 @@ func extract_functions_from_content(content: String): Array<String> {
 func extract_calls_from_content(content: String): Array<String> {
     // println("[EXTRACT] 从内容中提取函数调用...")
     
-    var calls = Array<String>()
+    var calls = ArrayList<String>()
     
     // 实现简单的函数调用模式匹配
     var i = 0
@@ -960,17 +932,7 @@ func extract_calls_from_content(content: String): Array<String> {
             let callRelation = "caller->${callName}"
             
             // 添加到调用列表
-            if (calls.size == 0) {
-                calls = [callRelation]
-            } else if (calls.size == 1) {
-                calls = [calls[0], callRelation]
-            } else if (calls.size == 2) {
-                calls = [calls[0], calls[1], callRelation]
-            } else if (calls.size == 3) {
-                calls = [calls[0], calls[1], calls[2], callRelation]
-            } else if (calls.size == 4) {
-                calls = [calls[0], calls[1], calls[2], calls[3], callRelation]
-            }
+            calls.add(callRelation)
         }
         
         if (callName.size == 0) {
@@ -979,15 +941,15 @@ func extract_calls_from_content(content: String): Array<String> {
     }
     
     // println("[EXTRACT] 提取完成，找到 ${calls.size} 个调用")
-    return calls
+    return calls.toArray()
 }
 
 // 判断是否为标识符字符的辅助函数
 func is_identifier_string(s: String): Bool {
     return (s >= "a" && s <= "z") || 
-           (s >= "A" && s <= "Z") || 
-           (s >= "0" && s <= "9") || 
-           s == "_"
+            (s >= "A" && s <= "Z") || 
+            (s >= "0" && s <= "9") || 
+            s == "_"
 }
 
 // 基于真实AST分析的函数信息提取
@@ -1146,32 +1108,28 @@ func build_call_graph_json(allFunctions: Array<String>, allCalls: Array<String>)
     var json = "{\n"
     json = json + "  \"metadata\": {\n"
     json = json + "    \"generator\": \"Cangjie Call Graph Generator\",\n"
-    json = json + "    \"version\": \"1.1.0\",\n"
-    json = json + "    \"timestamp\": \"2025-10-02\"\n"
+    json = json + "    \"version\": \"${build_ver}\",\n"
+    json = json + "    \"timestamp\": \"${build_json_timestamp}\"\n"
     json = json + "  },\n"
     json = json + "  \"summary\": \"Found ${allFunctions.size} functions and ${allCalls.size} call relationships\",\n"
     
     // 动态生成函数列表
     json = json + "  \"functions\": ["
     for (i in 0..allFunctions.size) {
-        if (i < allFunctions.size) {
-            if (i > 0) {
-                json = json + ", "
-            }
-            json = json + "\"${allFunctions[i]}\""
+        if (i > 0) {
+            json = json + ", "
         }
+        json = json + "\"${allFunctions[i]}\""
     }
     json = json + "],\n"
     
     // 动态生成调用列表
     json = json + "  \"calls\": ["
     for (i in 0..allCalls.size) {
-        if (i < allCalls.size) {
-            if (i > 0) {
-                json = json + ", "
-            }
-            json = json + "\"${allCalls[i]}\""
+        if (i > 0) {
+            json = json + ", "
         }
+        json = json + "\"${allCalls[i]}\""
     }
     json = json + "]\n"
     
@@ -1266,43 +1224,25 @@ func build_call_graph_dot(allFunctions: Array<String>, allCalls: Array<String>, 
     dot = dot + "\n"
     
     // 添加模块分组 - 基于函数名称动态分组
-    var mathFunctions = Array<String>()
-    var stringFunctions = Array<String>()
-    var dataFunctions = Array<String>()
-    var mainFunctions = Array<String>()
+    var mathFunctions = ArrayList<String>()
+    var stringFunctions = ArrayList<String>()
+    var dataFunctions = ArrayList<String>()
+    var mainFunctions = ArrayList<String>()
     
     // 根据函数名称分类
     for (funcName in allFunctions) {
         if (funcName.contains("add") || funcName.contains("multiply") || funcName.contains("divide") || 
             funcName.contains("subtract") || funcName.contains("factorial") || funcName.contains("power") || 
             funcName.contains("square") || funcName.contains("sum") || funcName.contains("average")) {
-            if (mathFunctions.size == 0) {
-                mathFunctions = [funcName]
-            } else if (mathFunctions.size == 1) {
-                mathFunctions = [mathFunctions[0], funcName]
-            } else if (mathFunctions.size == 2) {
-                mathFunctions = [mathFunctions[0], mathFunctions[1], funcName]
-            }
+            mathFunctions.add(funcName)
         } else if (funcName.contains("String") || funcName.contains("format") || funcName.contains("get") || 
-                  funcName.contains("isEmpty") || funcName.contains("concatenate")) {
-            if (stringFunctions.size == 0) {
-                stringFunctions = [funcName]
-            } else if (stringFunctions.size == 1) {
-                stringFunctions = [stringFunctions[0], funcName]
-            }
+            funcName.contains("isEmpty") || funcName.contains("concatenate")) {
+            stringFunctions.add(funcName)
         } else if (funcName.contains("sort") || funcName.contains("search") || funcName.contains("find") || 
-                  funcName.contains("process") || funcName.contains("swap")) {
-            if (dataFunctions.size == 0) {
-                dataFunctions = [funcName]
-            } else if (dataFunctions.size == 1) {
-                dataFunctions = [dataFunctions[0], funcName]
-            }
+            funcName.contains("process") || funcName.contains("swap")) {
+            dataFunctions.add(funcName)
         } else {
-            if (mainFunctions.size == 0) {
-                mainFunctions = [funcName]
-            } else if (mainFunctions.size == 1) {
-                mainFunctions = [mainFunctions[0], funcName]
-            }
+            mainFunctions.add(funcName)
         }
     }
     
@@ -1419,14 +1359,13 @@ func build_call_graph_mermaid(allFunctions: Array<String>, allCalls: Array<Strin
         nodeIndex = nodeIndex + 1
         
         // 根据函数类型选择节点样式
-        var nodeShape = "[]"  // 默认方形
+        var nodeShape = ("[","]")  // 默认方形
         var nodeDesc = funcName
         
         if (funcName == "main") {
-            nodeShape = "([])"  // 圆角矩形，表示入口函数
+            nodeShape = ("([","])") // 圆角矩形，表示入口函数
             nodeDesc = "main - entry point"
         } else if (funcName.contains("init")) {
-            nodeShape = "[]"
             nodeDesc = "${funcName} - initialization"
         } else if (funcName.contains("add") || funcName.contains("multiply") || funcName.contains("subtract")) {
             nodeDesc = "${funcName} - math operation"
@@ -1438,7 +1377,7 @@ func build_call_graph_mermaid(allFunctions: Array<String>, allCalls: Array<Strin
             nodeDesc = "${funcName} - data processing"
         }
         
-        mermaid = mermaid + "    ${nodeId}${nodeShape}[${nodeDesc}]\n"
+        mermaid = mermaid + "    ${nodeId}${nodeShape[0]}${nodeDesc}${nodeShape[1]}\n"
     }
     mermaid = mermaid + "\n"
     
@@ -1578,8 +1517,8 @@ func build_analysis_report(processedFiles: Int64, totalFunctions: Int64, totalCa
     report = report + "## 🔍 Analysis Overview\n\n"
     report = report + "| Metric | Value |\n"
     report = report + "|-----|-----|\n"
-    report = report + "| Analysis Tool | Cangjie Call Graph Generator v1.1 |\n"
-    report = report + "| Analysis Date | October 2, 2025 |\n"
+    report = report + "| Analysis Tool | Cangjie Call Graph Generator v${build_ver} |\n"
+    report = report + "| Analysis Date | ${build_date} |\n"
     report = report + "| Files Processed | ${processedFiles} |\n"
     report = report + "| Functions Found | ${totalFunctions} |\n"
     report = report + "| Call Relationships | ${totalCalls} |\n"
@@ -1619,9 +1558,9 @@ func write_analysis_report(path: String, report: String): Unit {
 // Display version information
 func show_version(): Unit {
     println("========================================")
-    println("🚀 Cangjie Call Graph Generator v1.1.0")
+    println("🚀 Cangjie Call Graph Generator v${build_ver}")
     println("========================================")
-    println("Build Date: October 3, 2025")
+    println("Build Date: ${build_date}")
     println("Language: Cangjie v1.0.1")
     println("Platform: Cross-platform")
     println("")
@@ -1639,7 +1578,7 @@ func show_version(): Unit {
 // Enhanced usage information with comprehensive help
 func show_usage(): Unit {
     println("========================================")
-    println("🔧 Cangjie Call Graph Generator v1.1")
+    println("🔧 Cangjie Call Graph Generator v${build_ver}")
     println("========================================")
     println("Usage: main.exe [OPTIONS]")
     println("")
@@ -1847,7 +1786,7 @@ main(args: Array<String>): Int64 {
     // 显示启动信息（简化或详细模式）
     if (verbose_mode) {
         println("========================================")
-        println("🚀 仓颉函数调用图生成器 v1.1 启动")
+        println("🚀 仓颉函数调用图生成器 v${build_ver} 启动")
         println("========================================")
         println("[CONFIG] Analysis directory: ${source_dir}")
         println("[CONFIG] Output directory: ${output_dir}")
@@ -1863,13 +1802,11 @@ main(args: Array<String>): Int64 {
         println("[DEBUG] file_list: ${file_list}")
     }
 
-    var totalFunctions = 0
-    var totalCalls = 0
     var processedFiles = 0
     
     // 收集所有分析结果
-    var allFunctions = Array<String>()
-    var allCalls = Array<String>()
+    var allFunctions = ArrayList<String>()
+    var allCalls = ArrayList<String>()
     
     // 解析每个文件并收集结果
     for (file in file_list) {
@@ -1885,22 +1822,9 @@ main(args: Array<String>): Int64 {
             if (global_verbose_mode) {
                 println("[DEBUG] 发现函数: ${funcName}")
             }
-            totalFunctions = totalFunctions + 1
             
             // 添加到全局函数列表
-            if (allFunctions.size == 0) {
-                allFunctions = [funcName]
-            } else if (allFunctions.size == 1) {
-                allFunctions = [allFunctions[0], funcName]
-            } else if (allFunctions.size == 2) {
-                allFunctions = [allFunctions[0], allFunctions[1], funcName]
-            } else if (allFunctions.size == 3) {
-                allFunctions = [allFunctions[0], allFunctions[1], allFunctions[2], funcName]
-            } else if (allFunctions.size == 4) {
-                allFunctions = [allFunctions[0], allFunctions[1], allFunctions[2], allFunctions[3], funcName]
-            } else if (allFunctions.size == 5) {
-                allFunctions = [allFunctions[0], allFunctions[1], allFunctions[2], allFunctions[3], allFunctions[4], funcName]
-            }
+            allFunctions.add(funcName)
         }
         
         // 收集调用并统计数量
@@ -1908,20 +1832,9 @@ main(args: Array<String>): Int64 {
             if (global_verbose_mode) {
                 println("[DEBUG] 发现调用: ${callName}")
             }
-            totalCalls = totalCalls + 1
             
             // 添加到全局调用列表
-            if (allCalls.size == 0) {
-                allCalls = [callName]
-            } else if (allCalls.size == 1) {
-                allCalls = [allCalls[0], callName]
-            } else if (allCalls.size == 2) {
-                allCalls = [allCalls[0], allCalls[1], callName]
-            } else if (allCalls.size == 3) {
-                allCalls = [allCalls[0], allCalls[1], allCalls[2], callName]
-            } else if (allCalls.size == 4) {
-                allCalls = [allCalls[0], allCalls[1], allCalls[2], allCalls[3], callName]
-            }
+            allCalls.add(callName)
         }
         
         if (global_verbose_mode) {
@@ -1932,12 +1845,12 @@ main(args: Array<String>): Int64 {
     if (global_verbose_mode) {
         println("[DEBUG] ========== 分析汇总 ==========")
         println("[DEBUG] 处理文件数: ${processedFiles}")
-        println("[DEBUG] 发现函数数: ${totalFunctions}")
-        println("[DEBUG] 发现调用数: ${totalCalls}")
+        println("[DEBUG] 发现函数数: ${allFunctions.size}")
+        println("[DEBUG] 发现调用数: ${allCalls.size}")
         println("[DEBUG] =============================")
     } else {
         // 简化输出 - 只显示核心结果
-        println("✅ 分析完成：${processedFiles} 个文件，${totalFunctions} 个函数，${totalCalls} 个调用关系")
+        println("✅ 分析完成：${processedFiles} 个文件，${allFunctions.size} 个函数，${allCalls.size} 个调用关系")
     }
 
     // 生成多种格式的调用图
@@ -1945,23 +1858,27 @@ main(args: Array<String>): Int64 {
         println("[DEBUG] ========== 生成输出文件 ==========")
     }
     
+    // 动态数组转为定长数组
+    let allFunctionsArr = allFunctions.toArray()
+    let allCallsArr = allCalls.toArray()
+
     // 生成JSON格式调用图 - 使用实际分析数据
-    let json_graph = build_call_graph_json(allFunctions, allCalls)
+    let json_graph = build_call_graph_json(allFunctionsArr, allCallsArr)
     write_debug_output(output_dir + "/call-graph.json", json_graph)
     
     // 生成DOT格式调用图 - 使用实际分析数据
-    let dot_graph = build_call_graph_dot(allFunctions, allCalls, processedFiles)
+    let dot_graph = build_call_graph_dot(allFunctionsArr, allCallsArr, processedFiles)
     write_dot_output(output_dir + "/call-graph.dot", dot_graph)
     
     // 生成Mermaid格式调用图 - 使用实际分析数据
-    let mermaid_graph = build_call_graph_mermaid(allFunctions, allCalls)
+    let mermaid_graph = build_call_graph_mermaid(allFunctionsArr, allCallsArr)
     write_mermaid_output(output_dir + "/call-graph.mermaid.md", mermaid_graph)
     
     if (global_verbose_mode) {
         println("[DEBUG] ===============================")
     }
     // 生成统计报告 - 参考ENRE的详细报告格式
-    let analysis_report = build_analysis_report(processedFiles, totalFunctions, totalCalls)
+    let analysis_report = build_analysis_report(processedFiles, allFunctions.size, allCalls.size)
     write_analysis_report(output_dir + "/analysis-report.md", analysis_report)
     
     if (global_verbose_mode) {
@@ -1970,9 +1887,9 @@ main(args: Array<String>): Int64 {
     println("==========================================")
     println("✅ 输出文件已生成到 ${output_dir}/")
     
-    println("[INFO] ========== 仓颉函数调用图生成器 v1.1 ==========")
-    println("[INFO] 📈 处理了${processedFiles}个文件，发现${totalFunctions}个函数")
-    println("[INFO] 🔗 识别了${totalCalls}个调用关系")
+    println("[INFO] ========== 仓颉函数调用图生成器 v${build_ver} ==========")
+    println("[INFO] 📈 处理了${processedFiles}个文件，发现${allFunctions.size}个函数")
+    println("[INFO] 🔗 识别了${allCalls.size}个调用关系")
     println("[INFO] 🎯 专注于函数调用图分析，支持递归检测")
     println("[INFO] 🌟 多格式输出：JSON(数据) + DOT(可视化) + Mermaid(现代图表)")
     println("[INFO] ===============================================")
